@@ -22,7 +22,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(session({
     secret: process.env.SESSION_SECRET,
     saveUninitialized: false,
-    resave: false
+    resave: false,
+    proxy: true,
+    cookie: { secure: false }
 }));
 
 //import and initialize passport config
