@@ -2,6 +2,8 @@
 let express = require('express');
 let mongoose = require('mongoose');
 let path = require('path');
+let session = require('express-session');
+let passport = require('passport');
 
 //load variables from the .env
 require('dotenv').config();
@@ -13,20 +15,39 @@ let app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-
 //allow the app read data from html 
 app.use(express.urlencoded({ extended: true }));
+
+//setup session (needed for login)
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    saveUninitialized: false,
+    resave: false
+}));
+
+//import and initialize passport config
+require('./config/passport');
+app.use(passport.initialize());
+app.use(passport.session());
+
+//make displayName available to all EJS files so the navbar can show "Welcome, Name"
+app.use((req, res, next) => {
+    res.locals.displayName = req.user ? req.user.displayName : '';
+    next();
+});
 
 //connect to mongoDB
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('MongoDB Connected Successfully'))
     .catch(err => console.log('MongoDB Connection Error:', err));
 
-//bring in the movies.js
+//bring in the movies.js and auth.js
 let moviesRouter = require('./routes/movies');
+let authRouter = require('./routes/auth');
 
-//use the movies.js when user goes to /movies
+//use the routers
 app.use('/movies', moviesRouter);
+app.use('/auth', authRouter);
 
 //create home page route
 app.get('/', (req, res) => {

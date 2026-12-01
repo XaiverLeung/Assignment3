@@ -7,10 +7,13 @@
         <div class="offset-md-1 col-md-10">
             <!--page title-->
             <h1><%= title %></h1>
-            <!--button go to the add movie page-->
-            <a href="/movies/add" class="btn btn-primary mb-3" role="button">
-                <i class="fas fa-plus-circle"></i> Add a Movie
-            </a>
+            
+            <!--ONLY SHOW ADD BUTTON IF USER IS LOGGED IN-->
+            <% if(typeof displayName == 'string' && displayName) { %>
+                <a href="/movies/add" class="btn btn-primary mb-3" role="button">
+                    <i class="fas fa-plus-circle"></i> Add a Movie
+                </a>
+            <% } %>
 
             <!--movie table to display list of movies-->
             <table class="table table-bordered table-striped table-hover">
@@ -21,7 +24,11 @@
                     <th class="text-center">Year</th>
                     <th class="text-center">Genre</th>
                     <th class="text-center">Rating</th>
-                    <th class="text-center">Actions</th>
+                    
+                    <!--ONLY SHOW ACTIONS HEADER IF USER IS LOGGED IN-->
+                    <% if(typeof displayName == 'string' && displayName) { %>
+                        <th class="text-center">Actions</th>
+                    <% } %>
                 </tr>
 
                 <!--loop to diaplay the movies-->
@@ -33,6 +40,9 @@
                         <td class="text-center"><%= MovieList[count].year %></td>
                         <td class="text-center"><%= MovieList[count].genre %></td>
                         <td class="text-center"><%= MovieList[count].rating %></td>
+                        
+                        <!--ONLY SHOW EDIT/DELETE BUTTONS IF USER IS LOGGED IN-->
+                        <% if(typeof displayName == 'string' && displayName) { %>
                         <td class="text-center">
 
                             <!--link to edit.ejs, passing the movies ID-->
@@ -47,6 +57,7 @@
                                 </button>
                             </form>
                         </td>
+                        <% } %>
                     </tr>
                 <% } %>
             </table>

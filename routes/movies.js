@@ -1,10 +1,18 @@
-//import express too create route
+//import express to create route
 let express = require('express');
 let router = express.Router();
 let mongoose = require('mongoose');
 
-//import the movie.js
+// IMPORT THE MOVIE MODEL
 let Movie = require('../models/movie');
+
+// Authentication Middleware
+function requireAuth(req, res, next) {
+    if (!req.isAuthenticated()) {
+        return res.redirect('/'); // Redirect to home if not logged in
+    }
+    next();
+}
 
 //read Operation (list all movies)
 router.get('/', async (req, res, next) => {
@@ -12,10 +20,11 @@ router.get('/', async (req, res, next) => {
         //find all documents in the movies collection in monogoDB
         const MovieList = await Movie.find();
 
-        //Render the 'list' view, passing the title and the array of movies
+        //Render the 'list' view, passing the title, the array of movies, and the displayName
         res.render('Movies/list', {
             title: 'Movies',
-            MovieList: MovieList
+            MovieList: MovieList,
+            displayName: req.user ? req.user.displayName : '' // Added this so navbar works
         });
     } catch (err) { //errors
         console.log(err);
@@ -24,19 +33,22 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-//show add form
-router.get('/add', async (req, res, next) => {
+//show add form (PROTECTED)
+router.get('/add', requireAuth, async (req, res, next) => {
     try {
         //render the add view to display the form to the user
-        res.render('Movies/add', { title: 'Add Movie' });
+        res.render('Movies/add', { 
+            title: 'Add Movie',
+            displayName: req.user ? req.user.displayName : '' // Added this so navbar works
+        });
     } catch (err) { //catch error and display message
         console.error(err);
         res.render('Movies/list', { title: 'Movies', error: 'Error on Server' });
     }
 });
 
-//save new movies
-router.post('/add', async (req, res, next) => {
+//save new movies (PROTECTED)
+router.post('/add', requireAuth, async (req, res, next) => {
     try {
         //create a new movie object using the data sent from the form
         let newMovie = Movie({
@@ -57,8 +69,8 @@ router.post('/add', async (req, res, next) => {
     }
 });
 
-//edit the form
-router.get('/edit/:id', async (req, res, next) => {
+//edit the form (PROTECTED)
+router.get('/edit/:id', requireAuth, async (req, res, next) => {
     try {
         //find the movie in the database i=using the ID from the URL
         const movie = await Movie.findById(req.params.id);
@@ -66,7 +78,8 @@ router.get('/edit/:id', async (req, res, next) => {
         //render the edit view, pass the found movie to fill the form
         res.render('Movies/edit', {
             title: 'Edit Movie',
-            Movie: movie
+            Movie: movie,
+            displayName: req.user ? req.user.displayName : '' // Added this so navbar works
         });
     } catch (err) {     //catch error
         console.error(err);
@@ -74,8 +87,8 @@ router.get('/edit/:id', async (req, res, next) => {
     }
 });
 
-//save update
-router.post('/edit/:id', async (req, res, next) => {
+//save update (PROTECTED)
+router.post('/edit/:id', requireAuth, async (req, res, next) => {
     try {
         //find the movie and update it to the form
         await Movie.findByIdAndUpdate(req.params.id, {
@@ -94,8 +107,8 @@ router.post('/edit/:id', async (req, res, next) => {
     }
 });
 
-//delete operation
-router.get('/delete/:id', async (req, res, next) => {
+//delete operation (PROTECTED)
+router.get('/delete/:id', requireAuth, async (req, res, next) => {
     try {
         //find the movie and delete from the database
         await Movie.findByIdAndDelete(req.params.id);
